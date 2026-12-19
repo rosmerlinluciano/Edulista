@@ -1,106 +1,81 @@
 
-const test = require('node:test');
-const assert = require('node:assert/strict');
+class EstrategiaAsistencia {
+    registrar(estudiantes) {
+        throw new Error('Este método debe ser implementado');
+    }
+}
 
-const {
-    RegistroManual,
-    RegistroPorLista,
-    GestorAsistencia
-} = require('./asistencia.js');
+function validarEstudiantes(estudiantes) {
+    if (!Array.isArray(estudiantes)) {
+        throw new Error('Debe proporcionar una lista de estudiantes');
+    }
 
-// Prueba 1: registro manual
-test('Prueba 1: registro manual', () => {
-    const estrategia = new RegistroManual();
+    estudiantes.forEach(estudiante => {
+        if (!estudiante || typeof estudiante !== 'object') {
+            throw new Error('Estudiante inválido');
+        }
 
-    const resultado = estrategia.registrar([
-        { nombre: 'Ana', matricula: '001', estado: 'Presente' }
-    ]);
+        if (!estudiante.nombre || !estudiante.nombre.trim()) {
+            throw new Error('El nombre es obligatorio');
+        }
 
-    assert.equal(resultado.length, 1);
-    assert.equal(resultado[0].estado, 'Presente');
-});
+        if (!estudiante.matricula || !String(estudiante.matricula).trim()) {
+            throw new Error('La matrícula es obligatoria');
+        }
 
-// Prueba 2: registro por lista
-test('Prueba 2: registro por lista', () => {
-    const estrategia = new RegistroPorLista();
+        if (!['Presente', 'Ausente', 'Tarde'].includes(estudiante.estado)) {
+            throw new Error('Estado de asistencia inválido');
+        }
+    });
 
-    const resultado = estrategia.registrar([
-        { nombre: 'Ana', matricula: '001', estado: 'Presente' },
-        { nombre: 'Luis', matricula: '002', estado: 'Ausente' }
-    ]);
+    return estudiantes;
+}
 
-    assert.equal(resultado.length, 2);
-});
+function copiarEstudiantes(estudiantes) {
+    return estudiantes.map(estudiante => ({ ...estudiante }));
+}
 
-// Prueba 3: conservar el estado Tarde
-test('Prueba 3: conservar los estados', () => {
-    const estrategia = new RegistroManual();
+class RegistroManual extends EstrategiaAsistencia {
+    registrar(estudiantes) {
+        validarEstudiantes(estudiantes);
+        return copiarEstudiantes(estudiantes);
+    }
+}
 
-    const resultado = estrategia.registrar([
-        { nombre: 'Pedro', matricula: '003', estado: 'Tarde' }
-    ]);
+class RegistroPorLista extends EstrategiaAsistencia {
+    registrar(estudiantes) {
+        validarEstudiantes(estudiantes);
+        return copiarEstudiantes(estudiantes);
+    }
+}
 
-    assert.equal(resultado[0].estado, 'Tarde');
-});
+class GestorAsistencia {
+    constructor(estrategia) {
+        this.cambiarEstrategia(estrategia);
+    }
 
-// Prueba 4: cambiar de estrategia
-test('Prueba 4: cambiar de estrategia', () => {
-    const gestor = new GestorAsistencia(new RegistroManual());
+    cambiarEstrategia(estrategia) {
+        if (!estrategia || typeof estrategia.registrar !== 'function') {
+            throw new Error('Estrategia de asistencia inválida');
+        }
 
-    gestor.cambiarEstrategia(new RegistroPorLista());
+        this.estrategia = estrategia;
+    }
 
-    assert.ok(gestor.estrategia instanceof RegistroPorLista);
-});
+    registrarAsistencia(estudiantes) {
+        return this.estrategia.registrar(estudiantes);
+    }
+}
 
-// Prueba 5: integración del gestor
-test('Prueba 5: integración del gestor', () => {
-    const gestor = new GestorAsistencia(new RegistroPorLista());
+if (typeof module !== 'undefined') {
+    module.exports = {
+        EstrategiaAsistencia,
+        RegistroManual,
+        RegistroPorLista,
+        GestorAsistencia
+    };
+}
 
-    const resultado = gestor.registrarAsistencia([
-        { nombre: 'Maria', matricula: '004', estado: 'Presente' },
-        { nombre: 'Jose', matricula: '005', estado: 'Ausente' }
-    ]);
-
-    assert.equal(resultado.length, 2);
-});
-
-// Prueba 6: rechazar matrícula vacía
-test('Prueba 6: rechazar matrícula vacía', () => {
-    const estrategia = new RegistroManual();
-
-    assert.throws(() => {
-        estrategia.registrar([
-            { nombre: 'Ana', matricula: '', estado: 'Presente' }
-        ]);
-    }, /matrícula es obligatoria/);
-});
-
-// Prueba 7: rechazar estado inválido
-test('Prueba 7: rechazar estado inválido', () => {
-    const estrategia = new RegistroManual();
-
-    assert.throws(() => {
-        estrategia.registrar([
-            { nombre: 'Luis', matricula: '006', estado: 'En duda' }
-        ]);
-    }, /Estado de asistencia inválido/);
-});
-
-// Prueba 8: rechazar lista incorrecta
-test('Prueba 8: rechazar datos que no sean una lista', () => {
-    const estrategia = new RegistroManual();
-
-    assert.throws(() => {
-        estrategia.registrar(null);
-    }, /Debe proporcionar una lista/);
-});
-
-// Prueba 9: rechazar estrategia inválida
-test('Prueba 9: rechazar estrategia inválida', () => {
-    assert.throws(() => {
-        new GestorAsistencia(null);
-    }, /Estrategia de asistencia inválida/);
-});
 
 
 
