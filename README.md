@@ -72,4 +72,31 @@ Git permite registrar los cambios realizados en los archivos del proyecto. GitHu
 2. **Definición del objetivo:** se estableció que el sistema permitirá registrar y controlar la asistencia de los estudiantes.
 3. **Identificación de requisitos:** se definieron las funciones principales del sistema.
 4. **Organización de tareas:** se crearon Issues para organizar las actividades pendientes del proyecto.
-5. **Definición de la arquitectura:** se estableció una arquitectura por capas para organizar la interfaz, la lógica de negocio y la base de datos.
+5. **Definición de la arquitectura:** se estableció una arquitectura por capas para organizar la interfaz, la lógica de negocio y la base de datos. 
+
+## Gestión de configuración del proyecto
+
+Para el desarrollo del sistema EduLista se implementó una estrategia de gestión de configuración utilizando GitHub, con el propósito de organizar los cambios y mantener el control de las diferentes versiones del software.
+
+### Estrategia de ramas
+
+Se utiliza la siguiente estructura:
+
+- `main`: contiene la versión principal y estable del proyecto.
+- `feature/gestion-configuracion`: rama destinada al desarrollo de mejoras y documentación sin afectar la rama principal.
+
+### Control de cambios
+
+Las modificaciones se registran mediante commits con mensajes descriptivos que permiten identificar los cambios realizados durante el desarrollo.
+
+### Integración de cambios
+
+Se utiliza el mecanismo Pull Request de GitHub para revisar las modificaciones antes de incorporarlas a la rama principal.
+
+### Control de versiones
+
+Se utilizarán etiquetas para identificar las versiones del sistema y facilitar el seguimiento de su evolución.
+
+### Importancia de la gestión de configuración
+
+La gestión de configuración permite mantener la trazabilidad de los cambios, facilitar el trabajo colaborativo, reducir errores y conservar la estabilidad del sistema durante su evolución.
